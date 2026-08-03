@@ -1,39 +1,54 @@
-import { Metadata } from 'next'
-import Image from 'next/image'
-import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { PortableText } from '@portabletext/react'
-import { getPortfolioBySlug, getAllPortfolioSlugs } from '@/lib/sanity/services'
+import {
+  getAllPortfolioSlugs,
+  getPortfolioBySlug,
+} from '@/lib/sanity/services';
+import { PortableText } from '@portabletext/react';
+import { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 interface Props {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }
 
+const PLACEHOLDER_SLUG = '__placeholder__';
+
 export async function generateStaticParams() {
-  const slugs = await getAllPortfolioSlugs()
-  return slugs.map((slug) => ({ slug }))
+  const slugs = (await getAllPortfolioSlugs()).filter(Boolean);
+
+  if (slugs.length === 0) {
+    return [{ slug: PLACEHOLDER_SLUG }];
+  }
+
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params
-  const portfolio = await getPortfolioBySlug(slug)
+  const { slug } = await params;
+  const portfolio = await getPortfolioBySlug(slug);
 
   if (!portfolio) {
-    return { title: 'Project Not Found' }
+    return { title: 'Project Not Found' };
   }
 
   return {
     title: portfolio.title,
     description: portfolio.excerpt || portfolio.seo?.metaDescription,
-  }
+  };
 }
 
 export default async function PortfolioDetailPage({ params }: Props) {
-  const { slug } = await params
-  const portfolio = await getPortfolioBySlug(slug)
+  const { slug } = await params;
+
+  if (slug === PLACEHOLDER_SLUG) {
+    notFound();
+  }
+
+  const portfolio = await getPortfolioBySlug(slug);
 
   if (!portfolio) {
-    notFound()
+    notFound();
   }
 
   return (
@@ -142,10 +157,13 @@ export default async function PortfolioDetailPage({ params }: Props) {
                     Completed
                   </h3>
                   <p className="mt-1">
-                    {new Date(portfolio.completionDate).toLocaleDateString('en-US', {
-                      month: 'long',
-                      year: 'numeric',
-                    })}
+                    {new Date(portfolio.completionDate).toLocaleDateString(
+                      'en-US',
+                      {
+                        month: 'long',
+                        year: 'numeric',
+                      }
+                    )}
                   </p>
                 </div>
               )}
@@ -162,18 +180,28 @@ export default async function PortfolioDetailPage({ params }: Props) {
           {/* Gallery */}
           {portfolio.gallery && portfolio.gallery.length > 0 && (
             <div className="mt-16">
-              <h2 className="mb-6 text-sm font-bold uppercase tracking-wider">Gallery</h2>
+              <h2 className="mb-6 text-sm font-bold uppercase tracking-wider">
+                Gallery
+              </h2>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {portfolio.gallery.map((image: { url: string; alt?: string }, index: number) => (
-                  <div key={index} className="relative aspect-video border border-gray-200">
-                    <Image
-                      src={image.url}
-                      alt={image.alt || `${portfolio.title} screenshot ${index + 1}`}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
+                {portfolio.gallery.map(
+                  (image: { url: string; alt?: string }, index: number) => (
+                    <div
+                      key={index}
+                      className="relative aspect-video border border-gray-200"
+                    >
+                      <Image
+                        src={image.url}
+                        alt={
+                          image.alt ||
+                          `${portfolio.title} screenshot ${index + 1}`
+                        }
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  )
+                )}
               </div>
             </div>
           )}
@@ -192,5 +220,5 @@ export default async function PortfolioDetailPage({ params }: Props) {
         </div>
       </section>
     </>
-  )
+  );
 }

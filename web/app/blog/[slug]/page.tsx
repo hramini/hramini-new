@@ -9,8 +9,15 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
+const PLACEHOLDER_SLUG = '__placeholder__'
+
 export async function generateStaticParams() {
-  const slugs = await getAllPostSlugs()
+  const slugs = (await getAllPostSlugs()).filter(Boolean)
+
+  if (slugs.length === 0) {
+    return [{ slug: PLACEHOLDER_SLUG }]
+  }
+
   return slugs.map((slug) => ({ slug }))
 }
 
@@ -30,6 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
+
+  if (slug === PLACEHOLDER_SLUG) {
+    notFound()
+  }
+
   const post = await getPostBySlug(slug)
 
   if (!post) {
