@@ -1,0 +1,8 @@
+export { default as FadeIn } from './FadeIn'
+export { default as AnimatedText } from './AnimatedText'
+export { default as MagneticButton } from './MagneticButton'
+export { default as StaggerContainer, StaggerItem } from './StaggerContainer'
+export { default as Marquee } from './Marquee'
+export { default as GeometricDecor, FloatingShape } from './GeometricDecor'
+export { default as HoverCard } from './HoverCard'
+export { default as ParallaxSection } from './ParallaxSection'
