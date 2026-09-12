@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import {
   getEducations,
   getExperiences,
@@ -10,6 +11,21 @@ import {
   getSkills,
 } from '@/lib/sanity/services';
 import HomePageClient from './HomePageClient';
+import JsonLd from '@/components/JsonLd';
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, OG_IMAGE_URL } from '@/lib/seo';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: SITE_URL,
+  },
+  openGraph: {
+    type: 'profile',
+    url: SITE_URL,
+    firstName: 'Hamidreza',
+    lastName: 'Amini',
+    username: 'hramini',
+  },
+};
 
 const mockData = {
   mainInfo: {
@@ -22,24 +38,52 @@ const mockData = {
     ],
     profileImageUrl: undefined,
   },
+  // Stints must be written newest-first by hand here — unlike the real data, mockData
+  // doesn't pass through experiencesQuery's `order(startDate desc)`. The first entry is
+  // deliberately multi-stint so the grouped layout is exercised in development.
   experiences: [
     {
       _id: 'exp-1',
-      title: 'Senior Software Developer',
       company: 'Tech Company',
-      location: 'Remote',
-      startDate: '2022-01-01',
-      isCurrent: true,
-      technologies: ['React', 'TypeScript', 'Node.js'],
+      companyUrl: 'https://example.com',
+      stints: [
+        {
+          _key: 'stint-1',
+          title: 'Senior Software Developer',
+          location: 'Berlin, Germany',
+          locationType: 'remote' as const,
+          employmentType: 'fulltime' as const,
+          startDate: '2024-03-01',
+          isCurrent: true,
+          technologies: ['React', 'TypeScript', 'Node.js'],
+        },
+        {
+          _key: 'stint-2',
+          title: 'Software Developer',
+          location: 'Berlin, Germany',
+          locationType: 'hybrid' as const,
+          employmentType: 'contract' as const,
+          startDate: '2022-01-01',
+          endDate: '2023-04-01',
+          technologies: ['React', 'Express'],
+        },
+      ],
     },
     {
       _id: 'exp-2',
-      title: 'Software Developer',
       company: 'Another Company',
-      location: 'Tehran, Iran',
-      startDate: '2019-06-01',
-      endDate: '2021-12-31',
-      technologies: ['Vue.js', 'PHP', 'MySQL'],
+      stints: [
+        {
+          _key: 'stint-1',
+          title: 'Software Developer',
+          location: 'Tehran, Iran',
+          locationType: 'onsite' as const,
+          employmentType: 'fulltime' as const,
+          startDate: '2019-06-01',
+          endDate: '2021-12-31',
+          technologies: ['Vue.js', 'PHP', 'MySQL'],
+        },
+      ],
     },
   ],
   educations: [
@@ -207,17 +251,46 @@ export default async function HomePage() {
     recommendations,
   } = await getPageData();
 
+  const profileJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': `${SITE_URL}/#profilepage`,
+    url: SITE_URL,
+    name: `${SITE_NAME} – Software Developer`,
+    description: SITE_DESCRIPTION,
+    mainEntity: {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      name: mainInfo?.name ?? SITE_NAME,
+      jobTitle: mainInfo?.title ?? 'Software Developer',
+      description: mainInfo?.bio ?? SITE_DESCRIPTION,
+      url: SITE_URL,
+      image: mainInfo?.profileImageUrl ?? OG_IMAGE_URL,
+      email: mainInfo?.email,
+      telephone: mainInfo?.phone,
+      address: mainInfo?.location
+        ? { '@type': 'PostalAddress', addressLocality: mainInfo.location }
+        : undefined,
+      sameAs: mainInfo?.socialLinks?.map(
+        (link: { url: string }) => link.url
+      ),
+    },
+  };
+
   return (
-    <HomePageClient
-      mainInfo={mainInfo}
-      experiences={experiences}
-      educations={educations}
-      skills={skills}
-      knowledges={knowledges}
-      languages={languages}
-      portfolios={portfolios}
-      posts={posts}
-      recommendations={recommendations}
-    />
+    <>
+      <JsonLd data={profileJsonLd} />
+      <HomePageClient
+        mainInfo={mainInfo}
+        experiences={experiences}
+        educations={educations}
+        skills={skills}
+        knowledges={knowledges}
+        languages={languages}
+        portfolios={portfolios}
+        posts={posts}
+        recommendations={recommendations}
+      />
+    </>
   );
 }

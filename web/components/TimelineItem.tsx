@@ -1,3 +1,6 @@
+import { Fragment } from 'react'
+import { formatDateRange } from '@/lib/date'
+
 interface TimelineItemProps {
   title: string
   subtitle: string
@@ -7,6 +10,8 @@ interface TimelineItemProps {
   isCurrent?: boolean
   description?: string
   tags?: string[]
+  /** Extra facts appended to the subtitle row, e.g. ['Full-time', 'Remote']. Falsy entries are dropped. */
+  meta?: (string | null | undefined)[]
 }
 
 export default function TimelineItem({
@@ -18,13 +23,9 @@ export default function TimelineItem({
   isCurrent,
   description,
   tags,
+  meta,
 }: TimelineItemProps) {
-  const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      month: 'short',
-      year: 'numeric',
-    })
-  }
+  const metaParts = [subtitle, location, ...(meta ?? [])].filter(Boolean) as string[]
 
   return (
     <div className="relative border-l-2 border-black pl-6 pb-8 last:pb-4">
@@ -34,18 +35,17 @@ export default function TimelineItem({
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 className="text-lg font-bold">{title}</h3>
           <span className="text-sm text-gray-500">
-            {formatDate(startDate)} — {isCurrent ? 'Present' : endDate ? formatDate(endDate) : ''}
+            {formatDateRange(startDate, endDate, isCurrent)}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2 text-sm text-gray-600">
-          <span className="font-medium">{subtitle}</span>
-          {location && (
-            <>
-              <span className="text-gray-400">|</span>
-              <span>{location}</span>
-            </>
-          )}
+          {metaParts.map((part, i) => (
+            <Fragment key={`${i}-${part}`}>
+              {i > 0 && <span className="text-gray-400">|</span>}
+              <span className={i === 0 ? 'font-medium' : undefined}>{part}</span>
+            </Fragment>
+          ))}
         </div>
 
         {description && <p className="mt-2 text-sm text-gray-600">{description}</p>}

@@ -1,9 +1,30 @@
 import { Metadata } from 'next'
 import { getContactPage, getMainInfo } from '@/lib/sanity/services'
+import JsonLd from '@/components/JsonLd'
+import { SITE_URL, SITE_NAME, OG_IMAGE_URL } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Get in touch with me',
+  description:
+    'Get in touch with Hamidreza Amini. Available for freelance projects, collaborations, and full-time opportunities.',
+  alternates: {
+    canonical: `${SITE_URL}/contact`,
+  },
+  openGraph: {
+    type: 'website',
+    url: `${SITE_URL}/contact`,
+    title: `Contact | ${SITE_NAME}`,
+    description:
+      'Get in touch with Hamidreza Amini. Available for freelance projects, collaborations, and full-time opportunities.',
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Contact | ${SITE_NAME}`,
+    description:
+      'Get in touch with Hamidreza Amini. Available for freelance projects, collaborations, and full-time opportunities.',
+    images: [OG_IMAGE_URL],
+  },
 }
 
 export default async function ContactPage() {
@@ -12,8 +33,21 @@ export default async function ContactPage() {
     getMainInfo(),
   ])
 
+  const contactJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    '@id': `${SITE_URL}/contact/#contactpage`,
+    url: `${SITE_URL}/contact`,
+    name: `Contact ${SITE_NAME}`,
+    description:
+      contactPage?.description ??
+      'Get in touch with Hamidreza Amini. Available for freelance projects, collaborations, and full-time opportunities.',
+    mainEntity: { '@id': `${SITE_URL}/#person` },
+  }
+
   return (
     <>
+      <JsonLd data={contactJsonLd} />
       {/* Header */}
       <section className="border-b border-black bg-white">
         <div className="mx-auto max-w-6xl px-6 py-16">

@@ -1,10 +1,31 @@
 import { Metadata } from 'next'
 import { PortableText } from '@portabletext/react'
 import { getAboutPage, getMainInfo } from '@/lib/sanity/services'
+import JsonLd from '@/components/JsonLd'
+import { SITE_URL, SITE_NAME, OG_IMAGE_URL } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'Learn more about me and my journey',
+  description:
+    'Learn more about Hamidreza Amini – his journey, skills, and passion for building modern web experiences.',
+  alternates: {
+    canonical: `${SITE_URL}/about`,
+  },
+  openGraph: {
+    type: 'profile',
+    url: `${SITE_URL}/about`,
+    title: `About | ${SITE_NAME}`,
+    description:
+      'Learn more about Hamidreza Amini – his journey, skills, and passion for building modern web experiences.',
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `About | ${SITE_NAME}`,
+    description:
+      'Learn more about Hamidreza Amini – his journey, skills, and passion for building modern web experiences.',
+    images: [OG_IMAGE_URL],
+  },
 }
 
 export default async function AboutPage() {
@@ -13,8 +34,21 @@ export default async function AboutPage() {
     getMainInfo(),
   ])
 
+  const aboutJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': `${SITE_URL}/about/#aboutpage`,
+    url: `${SITE_URL}/about`,
+    name: `About ${SITE_NAME}`,
+    description:
+      aboutPage?.subtitle ??
+      'Learn more about Hamidreza Amini – his journey, skills, and passion for web development.',
+    mainEntity: { '@id': `${SITE_URL}/#person` },
+  }
+
   return (
     <>
+      <JsonLd data={aboutJsonLd} />
       {/* Header */}
       <section className="border-b border-black bg-white">
         <div className="mx-auto max-w-6xl px-6 py-16">
@@ -179,3 +213,4 @@ export default async function AboutPage() {
     </>
   )
 }
+

@@ -3,6 +3,7 @@
 import {
   AnimatedText,
   BlogCard,
+  ExperienceTimelineItem,
   FadeIn,
   FloatingShape,
   GeometricDecor,
@@ -18,6 +19,7 @@ import {
 } from '@/components';
 import { motion } from 'framer-motion';
 import { Image } from 'next-sanity/image';
+import type { Experience } from '@/types';
 
 interface MainInfo {
   name?: string;
@@ -27,16 +29,10 @@ interface MainInfo {
   profileImageUrl?: string;
 }
 
-interface Experience {
-  _id: string;
-  title: string;
-  company: string;
-  location?: string;
-  startDate: string;
-  endDate?: string;
-  isCurrent?: boolean;
-  technologies?: string[];
-}
+// Experience is imported from @/types. The remaining local interfaces below are narrowed
+// duplicates of the canonical ones in web/types/index.ts — a divergence generator (it's why
+// locationType/employmentType went unrendered). TODO: migrate them one at a time; a blanket
+// swap breaks mockData, e.g. Education.fieldOfStudy is required in @/types but optional here.
 
 interface Education {
   _id: string;
@@ -330,44 +326,15 @@ export default function HomePageClient({
 
         <div className="max-w-3xl">
           <StaggerContainer staggerDelay={0.15}>
-            {experiences && experiences.length > 0 ? (
-              experiences.map((exp) => (
-                <StaggerItem key={exp._id}>
-                  <TimelineItem
-                    title={exp.title}
-                    subtitle={exp.company}
-                    location={exp.location}
-                    startDate={exp.startDate}
-                    endDate={exp.endDate}
-                    isCurrent={exp.isCurrent}
-                    tags={exp.technologies}
-                  />
-                </StaggerItem>
-              ))
-            ) : (
-              <>
-                <StaggerItem>
-                  <TimelineItem
-                    title="Senior Software Developer"
-                    subtitle="Tech Company"
-                    location="Remote"
-                    startDate="2022-01-01"
-                    isCurrent={true}
-                    tags={['React', 'TypeScript', 'Node.js']}
-                  />
-                </StaggerItem>
-                <StaggerItem>
-                  <TimelineItem
-                    title="Software Developer"
-                    subtitle="Another Company"
-                    location="Tehran, Iran"
-                    startDate="2019-06-01"
-                    endDate="2021-12-31"
-                    tags={['Vue.js', 'PHP', 'MySQL']}
-                  />
-                </StaggerItem>
-              </>
-            )}
+            {experiences?.map((exp) => (
+              <StaggerItem key={exp._id}>
+                <ExperienceTimelineItem
+                  company={exp.company}
+                  companyUrl={exp.companyUrl}
+                  stints={exp.stints}
+                />
+              </StaggerItem>
+            ))}
           </StaggerContainer>
         </div>
       </Section>

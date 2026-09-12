@@ -10,6 +10,7 @@ import portfolio from './portfolios'
 import post from './posts'
 import recommendation from './recommendations'
 import coding from './coding'
+import experienceStint from './experience-stint'
 
 export const schemaTypes = [
   // Singletons / Settings
@@ -27,4 +28,7 @@ export const schemaTypes = [
   post,
   recommendation,
   coding,
+
+  // Objects (referenced by name from document types)
+  experienceStint,
 ]

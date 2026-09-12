@@ -38,22 +38,32 @@ export const contactPageQuery = `*[_type == "contactPage"][0]{
   seo
 }`
 
-// Experiences
-export const experiencesQuery = `*[_type == "experience"] | order(order asc, startDate desc){
+// Experiences — one document per company, each holding one or more stints.
+// Companies sort by their most recent stint; `order` is an optional manual override
+// (coalesced so that documents without it don't tie and fall back to arbitrary order).
+// Stints come back newest-first regardless of how they're arranged in the Studio.
+export const experiencesQuery = `*[_type == "experience" && count(stints) > 0]
+  | order(
+      coalesce(order, 9999) asc,
+      (stints[] | order(startDate desc)[0].startDate) desc
+    ){
   _id,
-  title,
   company,
   companyUrl,
   "companyLogoUrl": companyLogo.asset->url,
-  location,
-  locationType,
-  employmentType,
-  startDate,
-  endDate,
-  isCurrent,
-  description,
-  technologies,
-  order
+  order,
+  "stints": coalesce(stints[] | order(startDate desc){
+    _key,
+    title,
+    employmentType,
+    location,
+    locationType,
+    startDate,
+    endDate,
+    isCurrent,
+    description,
+    technologies
+  }, [])
 }`
 
 // Educations

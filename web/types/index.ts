@@ -57,21 +57,39 @@ export interface ContactPage {
   seo?: SEO
 }
 
-export interface Experience {
-  _id: string
+export type LocationType = 'onsite' | 'remote' | 'hybrid'
+
+export type EmploymentType =
+  | 'fulltime'
+  | 'parttime'
+  | 'contract'
+  | 'freelance'
+  | 'internship'
+  | 'projectbased'
+
+/** One continuous period (or role) at a company. */
+export interface ExperienceStint {
+  _key: string
   title: string
-  company: string
-  companyUrl?: string
-  companyLogoUrl?: string
+  employmentType?: EmploymentType
   location?: string
-  locationType?: 'onsite' | 'remote' | 'hybrid'
-  employmentType?: 'fulltime' | 'parttime' | 'contract' | 'freelance' | 'internship'
+  locationType?: LocationType
   startDate: string
   endDate?: string
   isCurrent?: boolean
   description?: unknown[]
   technologies?: string[]
+}
+
+/** One company. A company you left and rejoined has several stints, listed once. */
+export interface Experience {
+  _id: string
+  company: string
+  companyUrl?: string
+  companyLogoUrl?: string
   order?: number
+  /** Newest-first — guaranteed by experiencesQuery. */
+  stints: ExperienceStint[]
 }
 
 export interface Education {

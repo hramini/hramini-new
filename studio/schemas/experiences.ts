@@ -1,111 +1,155 @@
 import { defineType, defineField } from 'sanity'
+import { previewRange } from './constants'
+
+// Populated by the pre-stints schema. Kept declared and read-only for one release cycle so
+// that Studio doesn't warn about unknown fields and so a rollback needs no data restore.
+// Removed by the drop-legacy-experience-fields migration.
+const LEGACY_NOTE =
+  'Moved into Roles / Stints. Read-only; removed once the migration is verified.'
 
 export default defineType({
   name: 'experience',
   title: 'Experiences',
   type: 'document',
+  groups: [
+    { name: 'company', title: 'Company', default: true },
+    { name: 'legacy', title: 'Legacy (deprecated)' },
+  ],
   fields: [
-    defineField({
-      name: 'title',
-      title: 'Job Title',
-      type: 'string',
-      validation: (Rule) => Rule.required(),
-    }),
     defineField({
       name: 'company',
       title: 'Company',
       type: 'string',
+      group: 'company',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'companyUrl',
       title: 'Company URL',
       type: 'url',
+      group: 'company',
     }),
     defineField({
       name: 'companyLogo',
       title: 'Company Logo',
       type: 'image',
+      group: 'company',
       options: {
         hotspot: true,
       },
     }),
     defineField({
-      name: 'location',
-      title: 'Location',
-      type: 'string',
-    }),
-    defineField({
-      name: 'locationType',
-      title: 'Location Type',
-      type: 'string',
-      options: {
-        list: [
-          { title: 'On-site', value: 'onsite' },
-          { title: 'Remote', value: 'remote' },
-          { title: 'Hybrid', value: 'hybrid' },
-        ],
-      },
-    }),
-    defineField({
-      name: 'employmentType',
-      title: 'Employment Type',
-      type: 'string',
-      options: {
-        list: [
-          { title: 'Full-time', value: 'fulltime' },
-          { title: 'Part-time', value: 'parttime' },
-          { title: 'Contract', value: 'contract' },
-          { title: 'Freelance', value: 'freelance' },
-          { title: 'Internship', value: 'internship' },
-        ],
-      },
-    }),
-    defineField({
-      name: 'startDate',
-      title: 'Start Date',
-      type: 'date',
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'endDate',
-      title: 'End Date',
-      type: 'date',
-      description: 'Leave empty if this is your current position',
-    }),
-    defineField({
-      name: 'isCurrent',
-      title: 'Current Position',
-      type: 'boolean',
-      initialValue: false,
-    }),
-    defineField({
-      name: 'description',
-      title: 'Description',
+      name: 'stints',
+      title: 'Roles / Stints',
       type: 'array',
-      of: [{ type: 'block' }],
-    }),
-    defineField({
-      name: 'technologies',
-      title: 'Technologies Used',
-      type: 'array',
-      of: [{ type: 'string' }],
+      group: 'company',
+      description:
+        'One entry per continuous period or role at this company. Add a second entry if you left and came back — the order here does not matter, the site always sorts newest first.',
+      of: [{ type: 'experienceStint' }],
       options: {
-        layout: 'tags',
+        sortable: true,
       },
+      validation: (Rule) => Rule.required().min(1),
     }),
     defineField({
       name: 'order',
       title: 'Display Order',
       type: 'number',
-      description: 'Lower numbers appear first',
+      group: 'company',
+      description:
+        'Optional manual override. Leave empty to sort automatically by most recent role.',
+    }),
+
+    // --- Legacy fields, see LEGACY_NOTE above ---
+    defineField({
+      name: 'title',
+      title: 'Job Title (legacy)',
+      type: 'string',
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => !value,
+    }),
+    defineField({
+      name: 'location',
+      title: 'Location (legacy)',
+      type: 'string',
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => !value,
+    }),
+    defineField({
+      name: 'locationType',
+      title: 'Location Type (legacy)',
+      type: 'string',
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => !value,
+    }),
+    defineField({
+      name: 'employmentType',
+      title: 'Employment Type (legacy)',
+      type: 'string',
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => !value,
+    }),
+    defineField({
+      name: 'startDate',
+      title: 'Start Date (legacy)',
+      type: 'date',
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => !value,
+    }),
+    defineField({
+      name: 'endDate',
+      title: 'End Date (legacy)',
+      type: 'date',
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => !value,
+    }),
+    defineField({
+      name: 'isCurrent',
+      title: 'Current Position (legacy)',
+      type: 'boolean',
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => value === undefined || value === null,
+    }),
+    defineField({
+      name: 'description',
+      title: 'Description (legacy)',
+      type: 'array',
+      of: [{ type: 'block' }],
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => !value,
+    }),
+    defineField({
+      name: 'technologies',
+      title: 'Technologies Used (legacy)',
+      type: 'array',
+      of: [{ type: 'string' }],
+      group: 'legacy',
+      readOnly: true,
+      description: LEGACY_NOTE,
+      hidden: ({ value }) => !value,
     }),
   ],
   orderings: [
     {
-      title: 'Start Date, Newest',
-      name: 'startDateDesc',
-      by: [{ field: 'startDate', direction: 'desc' }],
+      title: 'Company, A–Z',
+      name: 'companyAsc',
+      by: [{ field: 'company', direction: 'asc' }],
     },
     {
       title: 'Display Order',
@@ -115,9 +159,28 @@ export default defineType({
   ],
   preview: {
     select: {
-      title: 'title',
-      subtitle: 'company',
+      company: 'company',
+      stints: 'stints',
       media: 'companyLogo',
+    },
+    prepare({ company, stints, media }) {
+      const list: { startDate?: string; endDate?: string; isCurrent?: boolean }[] =
+        Array.isArray(stints) ? stints : []
+
+      const starts = list.map((s) => s.startDate).filter(Boolean).sort() as string[]
+      const ends = list.map((s) => s.endDate).filter(Boolean).sort() as string[]
+      const isCurrent = list.some((s) => s.isCurrent)
+
+      const range = starts.length
+        ? previewRange(starts[0], ends[ends.length - 1], isCurrent)
+        : 'No roles yet'
+      const count = list.length > 1 ? ` · ${list.length} roles` : ''
+
+      return {
+        title: company || 'Untitled company',
+        subtitle: `${range}${count}`,
+        media,
+      }
     },
   },
 })
